@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For twinkle ✨</title>
+  <style>
+    :root {
+      --desktop-bg: #1d2228;
+      --win-face: #d4d0c8;
+      --win-dark: #808080;
+      --win-darker: #404040;
+      --win-light: #ffffff;
+      --win-title: #0a246a;
+      --ink: #111111;
+      --lcd-bg: #0f1612;
+      --lcd-fg: #9fe8b0;
+      --note-bg: #f6f1e4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--desktop-bg);
+      color: var(--ink);
+      font-family: "Tahoma", "MS Sans Serif", "Verdana", sans-serif;
+    }
+
+    .stage {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    /* Cursive dedication above the player */
+    .dedication {
+      font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
+      font-size: clamp(28px, 3.6vw, 44px);
+      color: #f4ead5;
+      letter-spacing: 0.03em;
+      text-align: center;
+      line-height: 1.15;
+      user-select: none;
+    }
+
+    /* 2000s Vintage Beveled Window Outline */
+    .vintage-player {
+      width: 85vw;
+      max-width: 1400px;
+      background-color: var(--win-face);
+      border: 3px solid;
+      border-color: var(--win-light) var(--win-darker) var(--win-darker) var(--win-light);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Classic 2000s Title Bar (flat solid navy, no gradient) */
+    .title-bar {
+      background-color: var(--win-title);
+      color: #ffffff;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: bold;
+      user-select: none;
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-cursive {
+      font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
+      font-size: 18px;
+      font-weight: normal;
+      letter-spacing: 0.04em;
+      color: #fff6df;
+    }
+
+    .win-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .win-btn {
+      width: 18px;
+      height: 16px;
+      background-color: var(--win-face);
+      color: #000000;
+      border: 2px solid;
+      border-color: var(--win-light) var(--win-darker) var(--win-darker) var(--win-light);
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 12px;
+      text-align: center;
+      cursor: default;
+    }
+
+    /* Classic Menu Strip */
+    .menu-strip {
+      display: flex;
+      gap: 14px;
+      padding: 2px 8px 3px;
+      font-size: 11px;
+      color: #1a1a1a;
+      border-bottom: 1px solid var(--win-dark);
+      user-select: none;
+    }
+
+    /* Sunken Video Screen (~70% of viewport area) */
+    .screen-bezel {
+      position: relative;
+      width: 100%;
+      height: 76vh;
+      background-color: #000000;
+      border: 3px solid;
+      border-color: var(--win-darker) var(--win-light) var(--win-light) var(--win-darker);
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background-color: #000000;
+    }
+
+    /* Subtle CRT scanlines */
+    .scanlines {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.16) 3px,
+        rgba(0, 0, 0, 0.16) 4px
+      );
+      opacity: 0.42;
+      z-index: 2;
+    }
+
+    /* VHS OSD */
+    .vhs-hud {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: rgba(220, 255, 224, 0.85);
+      text-shadow: 1px 0 0 rgba(255, 60, 80, 0.55), -1px 0 0 rgba(60, 170, 255, 0.55);
+      z-index: 3;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Click-to-Play Overlay (flat solid color, no gradient) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background-color: rgba(8, 8, 10, 0.84);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .retro-play-btn {
+      padding: 12px 26px;
+      background-color: var(--win-face);
+      color: #000000;
+      border: 3px solid;
+      border-color: var(--win-light) var(--win-darker) var(--win-darker) var(--win-light);
+      font-family: "Tahoma", "MS Sans Serif", sans-serif;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .retro-play-btn:active {
+      border-color: var(--win-darker) var(--win-light) var(--win-light) var(--win-darker);
+    }
+
+    .overlay-hint {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      color: #cfc8bc;
+      letter-spacing: 0.1em;
+    }
+
+    /* 2000s Transport Deck */
+    .deck {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px;
+      background-color: var(--win-face);
+      border-top: 1px solid var(--win-light);
+    }
+
+    .seek-track {
+      width: 100%;
+      height: 14px;
+      background-color: #202020;
+      border: 2px solid;
+      border-color: var(--win-darker) var(--win-light) var(--win-light) var(--win-darker);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .seek-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #0a246a;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-cluster {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bevel-btn {
+      padding: 4px 11px;
+      background-color: var(--win-face);
+      color: #000000;
+      border: 2px solid;
+      border-color: var(--win-light) var(--win-darker) var(--win-darker) var(--win-light);
+      font-family: "Tahoma", "MS Sans Serif", sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .bevel-btn:active {
+      border-color: var(--win-darker) var(--win-light) var(--win-light) var(--win-darker);
+    }
+
+    .lcd-box {
+      background-color: var(--lcd-bg);
+      color: var(--lcd-fg);
+      border: 2px solid;
+      border-color: var(--win-darker) var(--win-light) var(--win-light) var(--win-darker);
+      padding: 3px 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    input[type="range"] {
+      accent-color: #0a246a;
+      cursor: pointer;
+      width: 90px;
+    }
+
+    /* Message Revealed ONLY After Last Video Ends */
+    .message-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background-color: rgba(14, 16, 20, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .message-modal.visible {
+      display: flex;
+    }
+
+    .notepad-win {
+      width: min(720px, 94vw);
+      max-height: 86vh;
+      background-color: var(--win-face);
+      border: 3px solid;
+      border-color: var(--win-light) var(--win-darker) var(--win-darker) var(--win-light);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .notepad-body {
+      background-color: var(--note-bg);
+      color: #1c1915;
+      border: 2px solid;
+      border-color: var(--win-darker) var(--win-light) var(--win-light) var(--win-darker);
+      padding: 24px 26px;
+      overflow-y: auto;
+      max-height: 64vh;
+    }
+
+    .notepad-cursive {
+      font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
+      font-size: 30px;
+      color: #4a2f1d;
+      margin-bottom: 14px;
+    }
+
+    .notepad-text {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 17px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    .notepad-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 4px 2px 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="dedication">For twinkle ✨</div>
+
+    <section class="vintage-player" aria-label="Vintage 2000s Video Player">
+      <div class="title-bar">
+        <div class="title-left">
+          <span>📼</span>
+          <span>VHS Media Player 2000 —</span>
+          <span class="title-cursive">For twinkle ✨</span>
+        </div>
+        <div class="win-btns">
+          <span class="win-btn">_</span>
+          <span class="win-btn">□</span>
+          <span class="win-btn">×</span>
+        </div>
+      </div>
+
+      <div class="menu-strip">
+        <span><u>F</u>ile</span>
+        <span><u>V</u>iew</span>
+        <span><u>P</u>lay</span>
+        <span><u>T</u>ape</span>
+        <span><u>H</u>elp</span>
+      </div>
+
+      <div class="screen-bezel">
+        <video id="tape" src="media/vhs_film.mp4" playsinline preload="auto"></video>
+        <div class="scanlines"></div>
+
+        <div class="vhs-hud">
+          <div class="hud-row">
+            <span id="hud-state">STOP ■</span>
+            <span>SP · VHS-HQ</span>
+          </div>
+          <div class="hud-row">
+            <span>DEC 18 2026</span>
+            <span id="hud-time">00:00:00</span>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay">
+          <button class="retro-play-btn" id="start-btn">▶ INSERT &amp; PLAY TAPE</button>
+          <div class="overlay-hint">CLICK TO PLAY WITH AUDIO</div>
+        </div>
+      </div>
+
+      <div class="deck">
+        <div class="seek-track" id="seek-track" title="Seek">
+          <div class="seek-fill" id="seek-fill"></div>
+        </div>
+        <div class="controls-row">
+          <div class="btn-cluster">
+            <button class="bevel-btn" id="play-btn">▶ Play</button>
+            <button class="bevel-btn" id="pause-btn">❚❚ Pause</button>
+            <button class="bevel-btn" id="stop-btn">■ Stop</button>
+            <button class="bevel-btn" id="replay-btn">↺ Replay</button>
+            <button class="bevel-btn" id="mute-btn">🔊 Mute</button>
+          </div>
+          <div class="btn-cluster">
+            <div class="lcd-box" id="lcd-time">00:00 / 00:00</div>
+            <div class="vol-wrap">
+              <label for="vol">VOL</label>
+              <input id="vol" type="range" min="0" max="1" step="0.02" value="0.95" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden until the last video finishes -->
+  <div class="message-modal" id="message-modal" role="dialog" aria-modal="true">
+    <div class="notepad-win">
+      <div class="title-bar">
+        <div class="title-left">
+          <span>📝</span>
+          <span id="note-window-title">Note.txt — Notepad</span>
+        </div>
+        <div class="win-btns">
+          <span class="win-btn" id="close-note-x" style="cursor:pointer;">×</span>
+        </div>
+      </div>
+      <div class="notepad-body">
+        <div class="notepad-cursive" id="letter-title">For twinkle ✨</div>
+        <div class="notepad-text" id="letter-body"></div>
+      </div>
+      <div class="notepad-footer">
+        <button class="bevel-btn" id="watch-again-btn">↺ Watch Again</button>
+        <button class="bevel-btn" id="close-note-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="message.js"></script>
+  <script>
+    const video = document.getElementById("tape");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("start-btn");
+    const playBtn = document.getElementById("play-btn");
+    const pauseBtn = document.getElementById("pause-btn");
+    const stopBtn = document.getElementById("stop-btn");
+    const replayBtn = document.getElementById("replay-btn");
+    const muteBtn = document.getElementById("mute-btn");
+    const volSlider = document.getElementById("vol");
+    const seekTrack = document.getElementById("seek-track");
+    const seekFill = document.getElementById("seek-fill");
+    const hudState = document.getElementById("hud-state");
+    const hudTime = document.getElementById("hud-time");
+    const lcdTime = document.getElementById("lcd-time");
+    const messageModal = document.getElementById("message-modal");
+    const letterTitle = document.getElementById("letter-title");
+    const letterBody = document.getElementById("letter-body");
+    const watchAgainBtn = document.getElementById("watch-again-btn");
+    const closeNoteBtn = document.getElementById("close-note-btn");
+    const closeNoteX = document.getElementById("close-note-x");
+
+    if (typeof window.VHS_TITLE === "string" && window.VHS_TITLE.trim()) {
+      letterTitle.textContent = window.VHS_TITLE.trim();
+    }
+    if (typeof window.VHS_MESSAGE === "string") {
+      letterBody.textContent = window.VHS_MESSAGE.trim();
+    }
+
+    video.volume = parseFloat(volSlider.value);
+
+    function fmtMMSS(sec) {
+      const s = Math.floor(sec || 0);
+      const m = String(Math.floor(s / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
+    }
+
+    function fmtHHMMSS(sec) {
+      const s = Math.floor(sec || 0);
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${h}:${m}:${r}`;
+    }
+
+    function startPlayback() {
+      messageModal.classList.remove("visible");
+      overlay.classList.add("hidden");
+      video.play().catch(() => {});
+    }
+
+    overlay.addEventListener("click", startPlayback);
+    startBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      startPlayback();
+    });
+
+    playBtn.addEventListener("click", startPlayback);
+    pauseBtn.addEventListener("click", () => video.pause());
+
+    stopBtn.addEventListener("click", () => {
+      video.pause();
+      video.currentTime = 0;
+      hudState.textContent = "STOP ■";
+      overlay.classList.remove("hidden");
+    });
+
+    replayBtn.addEventListener("click", () => {
+      video.currentTime = 0;
+      startPlayback();
+    });
+
+    muteBtn.addEventListener("click", () => {
+      video.muted = !video.muted;
+      muteBtn.textContent = video.muted ? "🔇 Unmute" : "🔊 Mute";
+    });
+
+    volSlider.addEventListener("input", () => {
+      video.volume = parseFloat(volSlider.value);
+      if (video.volume > 0 && video.muted) {
+        video.muted = false;
+        muteBtn.textContent = "🔊 Mute";
+      }
+    });
+
+    seekTrack.addEventListener("click", (e) => {
+      if (!video.duration) return;
+      const rect = seekTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      video.currentTime = ratio * video.duration;
+    });
+
+    watchAgainBtn.addEventListener("click", () => {
+      video.currentTime = 0;
+      startPlayback();
+    });
+
+    function closeModal() {
+      messageModal.classList.remove("visible");
+    }
+    closeNoteBtn.addEventListener("click", closeModal);
+    closeNoteX.addEventListener("click", closeModal);
+
+    video.addEventListener("play", () => {
+      hudState.textContent = "PLAY ▶";
+    });
+
+    video.addEventListener("pause", () => {
+      if (!video.ended && video.currentTime > 0) {
+        hudState.textContent = "PAUSE ❚❚";
+      }
+    });
+
+    video.addEventListener("loadedmetadata", () => {
+      lcdTime.textContent = `${fmtMMSS(0)} / ${fmtMMSS(video.duration)}`;
+    });
+
+    video.addEventListener("timeupdate", () => {
+      hudTime.textContent = fmtHHMMSS(video.currentTime);
+      lcdTime.textContent = `${fmtMMSS(video.currentTime)} / ${fmtMMSS(video.duration)}`;
+      if (video.duration) {
+        seekFill.style.width = `${(video.currentTime / video.duration) * 100}%`;
+      }
+    });
+
+    // Reveal the personal message ONLY after the last video finishes
+    video.addEventListener("ended", () => {
+      hudState.textContent = "END ■";
+      messageModal.classList.add("visible");
+    });
+  </script>
+</body>
+</html>
